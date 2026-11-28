@@ -40,6 +40,20 @@ Open [http://localhost:8765](http://localhost:8765), enter your key, and select 
 
 Choose your own access key. Compose falls back to the demo key `123` if `APP_ACCESS_KEY` is not set. Use HTTPS when exposing the app beyond a trusted local environment.
 
+### Cloud startup and healthchecks
+
+The image serves HTTP on port `8765` and explicitly disables Docker-level
+healthchecks with `HEALTHCHECK NONE`. This avoids an image-defined healthcheck
+marking a slow-starting container unhealthy, but does not verify readiness.
+
+Snapdeploy or another hosting platform may still enforce its own startup deadline
+and HTTP healthcheck; `HEALTHCHECK NONE` does not disable those. Configure its target port
+to `8765`, its HTTP path to `/`, and, if supported, its startup grace period to at
+least 300 seconds. Keep the image's default start command unless an override is
+required. The `Solara server is starting` log announces startup, not readiness;
+if the process actually exits, inspect its exit code and subsequent logs. Docker
+healthchecks alone do not stop the container.
+
 ## How it works
 
 1. **Describe your experiment.** Add continuous, integer, or categorical parameters, then define one or more numeric objectives to maximize or minimize. You can also add linear constraints.

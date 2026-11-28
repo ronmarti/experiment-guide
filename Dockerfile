@@ -26,7 +26,6 @@ WORKDIR /app
 COPY --from=prod-cpu-base /opt/experiment-guide-venv /opt/experiment-guide-venv
 COPY . ./
 EXPOSE 8765
-HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8765/')" || exit 1
+HEALTHCHECK NONE
 # A single worker keeps one shared training job visible to every browser session.
 CMD ["solara", "run", "gui/app.py", "--host", "0.0.0.0", "--port", "8765", "--production", "--workers", "1", "--no-open"]
