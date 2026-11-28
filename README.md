@@ -1,81 +1,68 @@
 # Adaptive Experimentation Guide
 
-App for adaptive experimentation. It stores, visualizes results and propose next experiments based on the given data.
+**A practical, approachable way to learn from experiments and decide what to try next.**
 
-Imagine e.g. you want to bake a better bread and you want to systematically explore different ingredient combinations and baking conditions to find the optimal recipe. After each baking attempt, you assign a score to the taste and structure of the bread. The app helps you keep track of these experiments and guides you towards the best combination of ingredients and conditions.
+I built this little app for the moments when you have a process to improve, several settings to explore, and real-world results to learn from. Instead of guessing your way through every possible combination, define your parameters, record what happened, and let the app recommend promising next experiments.
 
-## Try it out
-The app is available at 
-[experiment-guide-526e4.containers.snapdeploy.app](https://experiment-guide-526e4.containers.snapdeploy.app), it takes a minute to spin up.
+It works for all kinds of hands-on experimentation: refining a bread recipe, tuning a process, comparing formulations, or exploring any setup with measurable outcomes. You run the experiments; the app helps you keep them organized and make the next choice more informed.
 
-For now, I leave the **authorization key "123"**.
+## Try the app
 
-## Start a project
+The hosted demo is available at **[experiment-guide-526e4.containers.snapdeploy.app](https://experiment-guide-526e4.containers.snapdeploy.app)**. It may take about a minute to start.
 
-Set `APP_ACCESS_KEY` and run `docker compose up --build`, then open
-http://localhost:8765. Enter the key and select **Authorize**. After login,
-create a blank project or upload an exported project JSON file.
+The demo access key is `123`. It is only for trying the hosted demo; do not use it to protect your own deployment or enter sensitive data into the demo.
 
-The `prod-cpu` target in `.devcontainer/Dockerfile` builds the application
-virtual environment in `prod-cpu-build` and copies it at the same path into a
-fresh Python slim runtime. Poetry and its build-stage dependencies stay out of
-the production image. Dependencies still come from the existing Poetry lock.
+## How it works
 
-Projects are kept only in the current session. Download the project JSON
-before closing the session or restarting the container to retain your changes.
-You can upload another project JSON under **Configuration** to replace the active project;
-download your current project first if you want to keep it.
+1. **Describe your experiment.** Add continuous, integer, or categorical parameters, then define one or more numeric objectives to maximize or minimize. You can also add linear constraints.
+2. **Add results.** Enter runs directly or import them from CSV. You can start with a blank project or continue from a project JSON file.
+3. **Choose what to try next.** Ask for a batch of recommendations. Ax begins with a space-filling design and uses observed results to guide later batches.
+4. **Learn and iterate.** Review objective plots and predicted outcomes, run the suggested experiments in the real world, then record the results and repeat.
 
-On **Runs and recommendations**, generate a batch or select **Add run** to
-create a blank row. Edit parameter values and results directly in the table,
-then select **Save** for each row before leaving the screen or downloading.
-New runs and recommendations appear at the end of the table and keep their
-order when saved or reloaded.
-You can save rows with missing objective results. Ax uses available results
-without imputing the missing ones. Observed rows must have valid values for
-all current parameters before generating another batch. **Delete** removes a
-row; for a recommendation, it also removes the linked run, if any. CSV imports
-add separate runs and do not automatically match recommendations, since parameter
-values may repeat.
-The best saved observed values are highlighted for each objective, including
-ties; unsaved edits and predictions are not ranked.
-One shared optimization progress plot shows the best-so-far saved result for
-each objective at each run step, in its original units. Tooltips show the visible
-Run and notes text and full parameter set; best-so-far points describe the run
-that achieved that value. Multiobjective projects also show every objective pair as a
-scatter plot, using only runs with both results measured. A red dashed line
-connects the pairwise Pareto frontier; connecting segments are visual guides,
-not guaranteed attainable outcomes.
-Charts use Plotly with hover details, zoom/pan controls, and image export.
-The Plotly JavaScript bundle is embedded locally; no CDN is required.
-Each row shows the model's predicted mean ± sigma for each objective
-alongside, but separately from, observed results. Sigma is the
-posterior standard deviation of the expected outcome, not measurement error.
-Predictions update as you edit recommendation parameters, using saved
-observations. Saving any row refreshes and stores its predictions,
-including any result just saved. Prediction previews are not saved until the
-row is saved. Predictions are unavailable without observations, for incomplete
-or invalid parameter values, and for objectives without data.
-Wait for the update to finish before downloading. If interrupted, a saved
-refresh resumes when the runs tab is reopened. Other existing predictions
-remain snapshots until their rows are refreshed.
+For multiple objectives, the app helps explore trade-offs and shows the pairwise Pareto frontier. Predictions are displayed separately from measured results, so you can see both what has happened and what the model expects.
 
-On **Configuration**, add or edit parameters, objectives, and linear
-constraints in their respective tables. Save each row before leaving the
-screen. Multiple objectives are optimized simultaneously; existing measurements
-are retained when definitions change.
+## Run it yourself
 
-## Source layout and tests
+You will need Docker and Docker Compose. From the project directory, set your own access key and start the app:
 
-The Solara entry point is `gui/app.py`; components and session state live in
-`gui/`. Project data helpers are in `experiment/model/`, while validation,
-configuration, persistence, runs, and Ax integration are in
-`experiment/services/`. `gui/services.py` wires the services and their
-dependencies for each session; tests can inject an optimizer or Ax client
-factory. Project JSON remains compatible with existing schema versions.
+```sh
+APP_ACCESS_KEY='choose-a-private-key' docker compose up --build
+```
 
-Run the unit and UI component tests with:
+In PowerShell:
+
+```powershell
+$env:APP_ACCESS_KEY = "choose-a-private-key"
+docker compose up --build
+```
+
+Then open [http://localhost:8765](http://localhost:8765), enter your key, and select **Authorize**. Create a blank project or upload an exported project JSON file.
+
+The Compose configuration falls back to the demo key `123` if `APP_ACCESS_KEY` is not set. Always set your own key before sharing a deployment, and use HTTPS when exposing the app beyond a trusted local environment.
+
+## Keep your work
+
+Projects are held in memory for the current session; the app is not a permanent project store. Download the project as JSON before closing the session or restarting the container, then upload that file to pick up where you left off. You can also replace the active project from **Configuration** by uploading another JSON file.
+
+On **Runs and recommendations**, save each row before leaving the screen or downloading your project. Recommendations use saved observations. Observed rows need valid values for all current parameters before you can generate another batch. CSV imports add runs as separate entries; they are not automatically matched to recommendations.
+
+## A few more details
+
+- Add, edit, and remove runs and recommendations in one table. Best saved observed values are highlighted for each objective, including ties.
+- View best-so-far progress over time and, for multiobjective projects, pairwise objective plots with the Pareto frontier.
+- Inspect predicted mean and sigma alongside each objective. Predictions are model estimates, not measured results.
+- Plotly charts include hover details, zoom and pan controls, and image export. The chart library is bundled with the app, so no CDN is required.
+
+## Development
+
+The app requires Python 3.11 or newer. Install dependencies with Poetry, then run the unit and UI component tests:
 
 ```sh
 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 poetry run python -m unittest discover -s tests -v
 ```
+
+The Solara entry point is `gui/app.py`. UI components and session state live in `gui/`; project models and services are in `experiment/`. Project JSON remains compatible with existing schema versions.
+
+## License
+
+This project is released under the [MIT License](LICENSE).
