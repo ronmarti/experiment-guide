@@ -66,6 +66,10 @@ done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 # Resolve and add other allowed domains
 for domain in \
     "registry.npmjs.org" \
+    "pypi.org" \
+    "download.pytorch.org" \
+    "download-r2.pytorch.org" \
+    "files.pythonhosted.org" \
     "api.anthropic.com" \
     "sentry.io" \
     "statsig.com" \
@@ -85,7 +89,7 @@ for domain in \
             exit 1
         fi
         echo "Adding $ip for $domain"
-        ipset add allowed-domains "$ip"
+        ipset add allowed-domains "$ip" -exist
     done < <(echo "$ips")
 done
 

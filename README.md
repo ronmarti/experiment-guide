@@ -57,8 +57,11 @@ healthchecks alone do not stop the container.
 An exit code of `137` means the process received `SIGKILL`, commonly because it
 exceeded the container's memory limit; confirm this with the host's OOM status
 or memory metrics. Increasing healthcheck timeouts cannot fix memory exhaustion.
-The CPU image replaces the locked PyTorch version with its CPU-only wheel and
-limits numerical-library threads to one. Ax/PyTorch imports are deferred until
+The CPU image replaces the locked CUDA PyTorch build with the same version's
+CPU-only wheel, removes its GPU-only dependencies, verifies the remaining
+dependencies, and limits numerical-library threads to one. The lockfile itself
+still describes the CUDA build, so the Docker build initially downloads it.
+Ax/PyTorch imports are deferred until
 recommendations, predictions, or linear-constraint validation need them.
 This reduces startup memory, but a 512 MiB container is not guaranteed to support
 model fitting. Measure peak memory with representative projects before relying
