@@ -70,6 +70,9 @@ for domain in \
     "download.pytorch.org" \
     "download-r2.pytorch.org" \
     "files.pythonhosted.org" \
+    "solara.dev" \
+    "uvicorn.org" \
+    "ax.dev" \
     "api.anthropic.com" \
     "sentry.io" \
     "statsig.com" \
