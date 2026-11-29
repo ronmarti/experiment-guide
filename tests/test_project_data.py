@@ -1,12 +1,40 @@
 import json
+import subprocess
+import sys
 import unittest
-from unittest.mock import patch
 
 from experiment.model.project import blank_project
 from gui.services import AppServices
 
 
 class ProjectDataTests(unittest.TestCase):
+    def test_startup_and_project_import_do_not_load_ax(self):
+        result = subprocess.run(
+            [sys.executable, "-c", """
+import json
+import sys
+import gui.app
+from experiment.model.project import blank_project
+from gui.services import AppServices
+
+services = AppServices()
+project = blank_project("Startup")
+project["objective"] = {"name": "score", "direction": "maximize"}
+assert services.files.load_json(json.dumps(project).encode()) == project
+project["parameter_constraints"] = ["__import__('os').system('anything') <= 0"]
+try:
+    services.files.load_json(json.dumps(project).encode())
+except ValueError as exc:
+    assert "Invalid parameter constraint" in str(exc)
+else:
+    raise AssertionError("Executable constraint was accepted")
+assert "ax" not in sys.modules
+assert "torch" not in sys.modules
+"""],
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def setUp(self):
         self.services = AppServices()
         self.project = blank_project("Test")
@@ -136,7 +164,5 @@ class ProjectDataTests(unittest.TestCase):
     def test_project_constraints_reject_executable_expressions_before_ax(self):
         project = self.project
         project["parameter_constraints"] = ["__import__('os').system('anything') <= 0"]
-        with patch("experiment.services.constraints.ParameterConstraint") as constraint:
-            with self.assertRaisesRegex(ValueError, "Invalid parameter constraint"):
-                self.services.files.load_json(json.dumps(project).encode())
-            constraint.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "Invalid parameter constraint"):
+            self.services.files.load_json(json.dumps(project).encode())

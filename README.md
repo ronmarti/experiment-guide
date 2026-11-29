@@ -54,6 +54,16 @@ required. The `Solara server is starting` log announces startup, not readiness;
 if the process actually exits, inspect its exit code and subsequent logs. Docker
 healthchecks alone do not stop the container.
 
+An exit code of `137` means the process received `SIGKILL`, commonly because it
+exceeded the container's memory limit; confirm this with the host's OOM status
+or memory metrics. Increasing healthcheck timeouts cannot fix memory exhaustion.
+The CPU image replaces the locked PyTorch version with its CPU-only wheel and
+limits numerical-library threads to one. Ax/PyTorch imports are deferred until
+recommendations, predictions, or linear-constraint validation need them.
+This reduces startup memory, but a 512 MiB container is not guaranteed to support
+model fitting. Measure peak memory with representative projects before relying
+on that limit.
+
 ## How it works
 
 1. **Describe your experiment.** Add continuous, integer, or categorical parameters, then define one or more numeric objectives to maximize or minimize. You can also add linear constraints.

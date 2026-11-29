@@ -12,6 +12,11 @@ services:
       APP_ACCESS_KEY: ${APP_ACCESS_KEY:-123}
     networks:
       - experiment-guide-network
+    # Limit resources to simulate snapdeploy lowest-tier environment
+    deploy:
+      resources:
+        limits:
+          memory: 512M
 
 networks:
   experiment-guide-network:
