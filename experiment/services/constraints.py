@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 import ast
 import math
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from ax.core.parameter_constraint import ParameterConstraint
-from ax.exceptions.core import UserInputError
+if TYPE_CHECKING:
+    from ax.core.parameter_constraint import ParameterConstraint
 
 
 def validate_constraints(project: dict[str, Any]) -> list[ParameterConstraint]:
@@ -37,7 +39,14 @@ def validate_constraints(project: dict[str, Any]) -> list[ParameterConstraint]:
                     type(node.value) not in (int, float) or not math.isfinite(node.value)
                 ):
                     raise ValueError("Constraints must contain finite numeric values.")
+        except (SyntaxError, TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f"Invalid parameter constraint: {expression}") from exc
+
+        from ax.core.parameter_constraint import ParameterConstraint
+        from ax.exceptions.core import UserInputError
+
+        try:
             constraints.append(ParameterConstraint(inequality=expression))
-        except (SyntaxError, UserInputError, TypeError, ValueError, OverflowError) as exc:
+        except (UserInputError, TypeError, ValueError, OverflowError) as exc:
             raise ValueError(f"Invalid parameter constraint: {expression}") from exc
     return constraints

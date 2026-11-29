@@ -1,26 +1,33 @@
-import math
-from typing import Any, Callable
+from __future__ import annotations
 
-from ax import Client
-from ax.adapter.registry import Generators
-from ax.api.configs import ChoiceParameterConfig, RangeParameterConfig
-from ax.core.observation import ObservationFeatures
-from ax.exceptions.core import UnsupportedError
+import math
+from typing import TYPE_CHECKING, Any, Callable
+
+if TYPE_CHECKING:
+    from ax import Client
 
 from experiment.model.project import objectives_for, results_for
 from experiment.services.constraints import validate_constraints
 from experiment.services.values import is_finite_number, validate_parameters
 
 
+def _create_client() -> Client:
+    from ax import Client
+
+    return Client(random_seed=None)
+
+
 class AxOptimizer:
     """Reconstruct Ax experiments to generate candidates and predict outcomes."""
 
-    def __init__(self, client_factory: Callable[[], Client] = lambda: Client(random_seed=None)) -> None:
+    def __init__(self, client_factory: Callable[[], Client] = _create_client) -> None:
         """Use the supplied factory to create an independent Ax client per request."""
         self._client_factory = client_factory
 
     def _parameter_configs(self, project: dict[str, Any]) -> list[Any]:
         """Translate project parameter definitions into Ax search-space configs."""
+        from ax.api.configs import ChoiceParameterConfig, RangeParameterConfig
+
         configs: list[Any] = []
         for parameter in project["parameters"]:
             name = parameter["name"]
@@ -106,6 +113,8 @@ class AxOptimizer:
         if not 1 <= batch_size <= 100:
             raise ValueError("Batch size must be between 1 and 100.")
         client, observations = self._configured_client(project)
+        from ax.exceptions.core import UnsupportedError
+
         objectives = objectives_for(project)
         objective_names = {objective["name"] for objective in objectives}
         try:
@@ -164,6 +173,9 @@ class AxOptimizer:
         client, observations = self._configured_client(project)
         if not observations:
             return None
+        from ax.adapter.registry import Generators
+        from ax.core.observation import ObservationFeatures
+
         try:
             # Preview predictions need a fitted adapter even during Ax's initialization phase.
             experiment = client._experiment
