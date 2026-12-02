@@ -1,7 +1,32 @@
+import os
 from typing import Any
 
 from experiment.model.project import iter_candidates, iter_prediction_rows, objectives_for
 from experiment.services.values import validate_parameters, validate_results, validate_run
+
+
+def read_max_runs(value: str | None) -> int | None:
+    """Parse the per-experiment run limit; an unset or empty value means no limit."""
+    if value is None or not value.strip():
+        return None
+    try:
+        limit = int(value)
+    except ValueError:
+        limit = 0
+    if limit < 1:
+        raise ValueError(f"MAX_RUNS_PER_EXPERIMENT must be a positive integer, got {value!r}.")
+    return limit
+
+
+# Read once at startup so a misconfigured deployment fails immediately.
+MAX_RUNS_PER_EXPERIMENT = read_max_runs(os.environ.get("MAX_RUNS_PER_EXPERIMENT"))
+
+
+def check_run_limit(project: dict[str, Any]) -> None:
+    """Reject a new run once the project holds the configured maximum."""
+    limit = MAX_RUNS_PER_EXPERIMENT
+    if limit is not None and len(project["runs"]) >= limit:
+        raise ValueError(f"This experiment has reached the limit of {limit} runs.")
 
 
 def set_candidate_parameters(candidate: dict[str, Any], parameters: dict[str, Any]) -> None:
@@ -24,6 +49,7 @@ class RunService:
 
     def add(self, project: dict[str, Any], values: dict[str, Any]) -> dict[str, Any]:
         """Validate and append an observed run using the project's schema."""
+        check_run_limit(project)
         validated = validate_run(project, values)
         run = {
             "id": len(project["runs"]) + 1,
@@ -123,6 +149,7 @@ class RunService:
         """Append an observed run in the appropriate project schema."""
         if "objectives" not in project:
             return self.add(project, {**parameters, project["objective"]["name"]: value})
+        check_run_limit(project)
         run_id = 1
         existing_ids = {item["id"] for item in project["runs"]}
         while run_id in existing_ids:

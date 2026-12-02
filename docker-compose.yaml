@@ -10,6 +10,7 @@ services:
       - 8765:8765
     environment:
       APP_ACCESS_KEY: ${APP_ACCESS_KEY:-123}
+      MAX_RUNS_PER_EXPERIMENT: ${MAX_RUNS_PER_EXPERIMENT:-}
     networks:
       - experiment-guide-network
     # Limit resources to simulate snapdeploy lowest-tier environment

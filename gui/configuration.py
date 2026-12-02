@@ -89,6 +89,12 @@ def ParameterConfiguration(state, configuration):
         solara.Button("Add objective", on_click=lambda: objective_drafts.set([*objective_drafts.value, str(uuid.uuid4())]))
         table("objective", ["Name", "Direction"], objectives_for(project), objective_drafts)
     with solara.Card("Linear constraints"):
-        solara.Markdown("Use one linear inequality per row, for example `x + y <= 10`.")
+        solara.Markdown(
+            "Use one linear inequality per row, for example `x + y <= 10` or `2*x - 0.5*y >= -3`.\n\n"
+            "- Exactly one `<=` or `>=` comparison; `<`, `>`, `==` and chains like `0 <= x <= 5` are rejected.\n"
+            "- Refer only to numeric (continuous or integer) parameters, not categorical ones.\n"
+            "- Use finite numbers with `+ - * /` only; products of parameters (`x*y`) and functions "
+            "(`abs(x)`) are not allowed."
+        )
         solara.Button("Add constraint", on_click=lambda: constraint_drafts.set([*constraint_drafts.value, str(uuid.uuid4())]))
         table("constraint", ["Expression"], project["parameter_constraints"], constraint_drafts)

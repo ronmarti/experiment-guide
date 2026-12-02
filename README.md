@@ -40,6 +40,8 @@ Open [http://localhost:8765](http://localhost:8765), enter your key, and select 
 
 Choose your own access key. Compose falls back to the demo key `123` if `APP_ACCESS_KEY` is not set. Use HTTPS when exposing the app beyond a trusted local environment.
 
+To cap how many runs one experiment can hold, set `MAX_RUNS_PER_EXPERIMENT` to a positive integer, for example `-e MAX_RUNS_PER_EXPERIMENT=200`. Leave it unset or empty for no limit. Once a project reaches the limit, adding a run, saving a result for a draft or recommendation, or importing a CSV that would exceed it is refused; existing runs can still be edited or deleted. The value is read at startup, and an invalid value stops the app from starting.
+
 ### Cloud startup and healthchecks
 
 The image serves HTTP on port `8765` and explicitly disables Docker-level
