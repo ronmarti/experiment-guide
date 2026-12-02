@@ -71,7 +71,7 @@ for domain in \
     "download-r2.pytorch.org" \
     "files.pythonhosted.org" \
     "solara.dev" \
-    "uvicorn.org" \
+    "uvicorn.dev" \
     "ax.dev" \
     "api.anthropic.com" \
     "sentry.io" \

@@ -8,9 +8,9 @@ It works for all kinds of hands-on experimentation: refining a bread recipe, tun
 
 ## Try the App Demo
 
-The hosted demo is available at **[experiment-guide-526e4.containers.snapdeploy.app](https://experiment-guide-526e4.containers.snapdeploy.app)**. It may take about a minute to start.
+The hosted demo is available at **[this webpage](https://experiment-guide-615165638724.europe-west1.run.app/)**. It may take a moment to start.
 
-The demo access key is `123`. It is only for trying the hosted demo, so do not use it to protect your own deployment or enter sensitive data into the demo.
+> I had to put up a secret access key as traffic depleted the quotas too quickly. Ask me in DM for the key to try, or deploy the app in your local Docker or other compatible container runtime.
 
 ## Quickstart
 
